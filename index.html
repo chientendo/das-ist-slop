@@ -9,6 +9,7 @@
 <style>
   /* Designsprache: Kompakt-Digitalkamera um 2003 – silbernes Gehäuse, Display mit Einblendungen,
      grün-graues Status-LCD mit Segmentziffern, Chromtasten. Orange nur für Auslöser-Ring und Stufe „Slop“. */
+  @font-face { font-family: "DSEG7"; src: url("fonts/DSEG7Classic-BoldItalic.woff2") format("woff2"); font-display: swap; }
   :root {
     --silber-hell: #e6e8e9; --silber: #c9ccce; --silber-dunkel: #9a9fa3; --gravur: #4a4e52;
     --rand: #161718; --osd: #fff; --stempel: #ff9a2e; --fokus: #47e05a;
@@ -72,6 +73,8 @@
     background-repeat: no-repeat;
     filter: drop-shadow(0 0 1px rgb(0 0 0 / .8));
   }
+  .misst #fadenkreuz { animation: ecken 0.3s steps(1) infinite; }
+  @keyframes ecken { 50% { opacity: 0; } }
   #fadenkreuz::before {
     content: ""; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 14px; aspect-ratio: 1;
     background: linear-gradient(var(--rahmen) 0 0) center / 100% 2px no-repeat, linear-gradient(var(--rahmen) 0 0) center / 2px 100% no-repeat;
@@ -97,6 +100,18 @@
   }
   #akku::after { content: ""; position: absolute; right: -5px; top: 2px; width: 3px; height: 5px; background: var(--osd); }
   #datum { right: 12px; bottom: 12px; font-size: 17px; letter-spacing: .12em; color: var(--stempel); text-shadow: 0 0 6px rgb(255 120 20 / .6), 1px 1px 0 #000; }
+  /* Bootscreen: wie eine alte Kamera beim Einschalten – Schriftzug und Balken, bis CLIP geladen ist */
+  #boot {
+    position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px;
+    background: #0b0c0c; color: var(--osd); font: 700 12px/18px var(--mono); text-transform: uppercase; text-align: center; padding: 16px;
+  }
+  #boot strong { font: italic 700 28px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: none; }
+  #boot strong small { margin-left: 6px; font-size: 10px; font-style: normal; letter-spacing: .2em; color: #8b9094; }
+  .balken { width: 180px; height: 12px; border: 1.5px solid var(--osd); padding: 2px; }
+  #ladebalken { display: block; width: 0; height: 100%; background: repeating-linear-gradient(90deg, var(--osd) 0 6px, transparent 6px 8px); transition: width 200ms linear; }
+  #neuLaden { padding: 6px 12px; border: 1.5px solid var(--osd); background: none; color: var(--osd); font: inherit; cursor: pointer; }
+  #neuLaden:focus-visible { outline: 2px solid var(--stempel); outline-offset: 3px; }
+  .bootet .osd, .bootet #fadenkreuz, .bootet #hinweis { visibility: hidden; }
   #hinweis {
     position: absolute; left: 0; right: 0; bottom: 40px; padding: 0 16px; text-align: center;
     font: 700 12px/18px var(--mono); color: var(--osd); text-shadow: 1px 1px 0 #000; text-transform: uppercase;
@@ -112,14 +127,15 @@
   #name { min-height: 16px; font-size: 12px; line-height: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
   #messwert { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; column-gap: 12px; }
   #wert { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  /* DSEG7: Ziffern gleich breit, „888“ dahinter = nicht aktive Segmente */
   #zahl {
     position: relative; display: inline-block; min-width: 3ch; text-align: right;
-    font-size: clamp(56px, 19vw, 92px); line-height: 1; font-weight: 700; font-style: italic; letter-spacing: .02em;
-    color: rgb(28 36 22 / .55); transition: color 180ms var(--ease);
+    font: clamp(46px, 15vw, 76px)/1 "DSEG7", var(--mono);
+    color: rgb(28 36 22 / .5); transition: color 180ms var(--ease);
   }
   #zahl::before { content: "888"; position: absolute; right: 0; color: var(--geist); z-index: -1; }
   #wert { isolation: isolate; }
-  .gehalten #zahl { color: var(--tinte); }
+  body[data-stufe]:not(.misst) #zahl { color: var(--tinte); }
   .einheit { font-size: 12px; font-weight: 700; text-transform: uppercase; }
   #urteil { margin: 0 0 8px auto; padding: 2px 6px; font-size: 13px; line-height: 18px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
   [data-stufe="Slop"] #urteil { background: var(--tinte); color: var(--lcd); animation: blinken 1s steps(1) infinite; }
@@ -137,12 +153,12 @@
   #striche::before, #striche::after { content: ""; position: absolute; top: 12px; height: 3px; }
   #striche::before { left: calc(var(--unklar) * 100%); right: calc(100% - var(--slop) * 100%); background: repeating-linear-gradient(90deg, var(--tinte) 0 2px, transparent 2px 4px); }
   #striche::after { left: calc(var(--slop) * 100%); right: 0; background: var(--tinte); }
-  #ziffern span { position: absolute; top: 17px; translate: -50% 0; font-size: 11px; line-height: 14px; font-weight: 700; }
+  #ziffern span { position: absolute; top: 18px; translate: -50% 0; font: 9px/12px "DSEG7", var(--mono); }
   #nadel {
     position: absolute; left: -1px; top: -3px; width: 2px; height: 18px; background: var(--tinte); pointer-events: none;
     transform: translateX(calc(var(--p, 0) * 100cqw)); transition: transform 300ms var(--ease);
   }
-  body:not([data-stufe]) #nadel { opacity: 0; }
+  body:not([data-stufe]) #nadel, .misst #nadel { opacity: 0; }
 
   /* Chromtasten mit Beschriftung darunter */
   nav { grid-area: tasten; display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; padding: 22px 20px 20px; }
@@ -164,12 +180,12 @@
   .taste:hover::before { filter: brightness(1.05); }
   .taste:active::before { transform: scale(.96); filter: brightness(.95); }
   #abzug::before { width: 76px; height: 76px; box-shadow: 0 0 0 4px var(--signal), 0 0 0 5px #7d8287, 0 3px 5px rgb(0 0 0 / .4), inset 0 -2px 3px rgb(0 0 0 / .18); }
-  .taste:disabled { cursor: default; opacity: .45; }
+  .taste:disabled, .taste:has(input:disabled) { cursor: default; opacity: .45; }
   .taste:focus-visible, .taste:focus-within { outline: 2px solid var(--rand); outline-offset: 4px; border-radius: 8px; }
   .unsichtbar { position: absolute; width: 1px; height: 1px; opacity: 0; }
 </style>
 </head>
-<body>
+<body class="bootet">
   <header>
     <h1>Das ist KI!<small>DIGITAL</small></h1>
     <p id="status" role="status">Modell lädt …</p>
@@ -184,6 +200,12 @@
     <span id="modus" class="osd" aria-hidden="true">SLOP</span>
     <span id="akku" class="osd" aria-hidden="true"></span>
     <span id="datum" class="osd" aria-hidden="true"></span>
+    <div id="boot">
+      <strong>Das ist KI!<small>DIGITAL</small></strong>
+      <div class="balken" aria-hidden="true"><i id="ladebalken"></i></div>
+      <p id="bootText">Modell lädt</p>
+      <button id="neuLaden" type="button" hidden>Neu laden</button>
+    </div>
     <p id="hinweis">Kamera oder Bild wählen<br>Zielen und abdrücken: Tippen, Leertaste oder Enter</p>
   </div>
 
@@ -191,7 +213,7 @@
     <p id="name"></p>
     <div id="messwert">
       <div id="wert"><span id="zahl">0</span><span class="einheit">% Slop</span></div>
-      <div id="urteil">Keine Messung</div>
+      <div id="urteil">Lädt</div>
     </div>
     <div id="skala" aria-hidden="true">
       <div id="striche"></div>
@@ -201,9 +223,9 @@
   </section>
 
   <nav>
-    <button id="kamera" class="taste" type="button">Kamera</button>
+    <button id="kamera" class="taste" type="button" disabled>Kamera</button>
     <button id="abzug" class="taste" type="button" disabled>Messen</button>
-    <label class="taste">Bild<input id="datei" class="unsichtbar" type="file" accept="image/*"></label>
+    <label class="taste">Bild<input id="datei" class="unsichtbar" type="file" accept="image/*" disabled></label>
   </nav>
 
 
@@ -233,8 +255,7 @@
   const ERKENNER = 'onnx-community/dfine_s_coco-ONNX'; // Gegenstände, COCO-80, q8 ~11 MB (nano-Export liefert Doppel-Treffer)
   const SCHWELLE_SLOP = 0.75;
   const SCHWELLE_UNKLAR = 0.55; // gewöhnliche Fotos liegen im Test um 0,5
-  const HALTEZEIT_MS = 2500; // so lange bleibt ein abgedrückter Messwert stehen
-  const MITTEL_MS = 2000; // Abzug mittelt mit den Live-Werten dieser letzten Zeitspanne, dämpft Ausreißer
+  const ABZUG_BILDER = 3; // pro Druck so viele Kamerabilder mitteln, dämpft Wackler
 
   const $ = (id) => document.getElementById(id);
   const [sucher, video, bild, fadenkreuz, hinweis, leinwand] = ['sucher', 'video', 'bild', 'fadenkreuz', 'hinweis', 'leinwand'].map($);
@@ -300,6 +321,9 @@
     vase: 'Vase', scissors: 'Schere', teddybear: 'Teddybär', hairdrier: 'Föhn',
     toothbrush: 'Zahnbürste',
   };
+  const mittel = (werte) => werte.reduce((a, b) => a + b) / werte.length;
+  console.assert(Math.abs(mittel([0.9, 0.3, 0.6]) - 0.6) < 1e-9 && mittel([0.5]) === 0.5, 'Mittelwert-Logik kaputt');
+
   const deutsch = (label) => DEUTSCH[label.toLowerCase().replaceAll(' ', '')] ?? label;
   console.assert(deutsch('dining table') === 'Tisch' && deutsch('cell phone') === 'Handy' && deutsch('xyz') === 'xyz', 'Namen kaputt');
 
@@ -320,7 +344,10 @@
     progress_callback: (p) => {
       if (p.status !== 'progress' || !p.file.endsWith('.onnx')) return;
       fortschritt[p.file] = p.progress;
-      status(`Modell lädt … ${Math.round(Object.values(fortschritt).reduce((a, b) => a + b) / 2)} %`);
+      const prozent = Math.round(Object.values(fortschritt).reduce((a, b) => a + b) / 2);
+      status(`Modell lädt … ${prozent} %`);
+      $('zahl').textContent = prozent;
+      $('ladebalken').style.width = `${prozent}%`;
     },
   };
   // Textmodell nur einmal beim Start: die Beschreibungen werden zu festen Vektoren.
@@ -333,8 +360,20 @@
     const texte = [...Array(t.dims[0])].map((_, i) => einheit([...t.data.subarray(i * d, (i + 1) * d)]));
     klassifikator = { proc, vision, texte };
     status('Bereit');
-    $('abzug').disabled = false;
-  }).catch((e) => { console.error(e); status('Modell konnte nicht laden – Netz prüfen und neu laden'); });
+    $('boot').hidden = true;
+    document.body.classList.remove('bootet');
+    $('zahl').textContent = '---';
+    $('urteil').textContent = 'Keine Messung';
+    for (const id of ['kamera', 'abzug', 'datei']) $(id).disabled = false;
+  }).catch((e) => {
+    console.error(e);
+    status('Modell konnte nicht laden');
+    $('bootText').textContent = 'Modell konnte nicht laden – Netz prüfen';
+    $('neuLaden').hidden = false;
+    $('zahl').textContent = '---';
+    $('urteil').textContent = 'Fehler';
+  });
+  $('neuLaden').addEventListener('click', () => location.reload());
 
   // Gegenstandserkennung ist Beiwerk: fällt sie aus, misst das Gerät trotzdem.
   let erkenner = null;
@@ -372,17 +411,24 @@
     }
   }
 
-  // Messungen nacheinander, damit Live-Schleife und Abzug sich die Modell-Sessions nicht teilen.
+  // Modell-Aufrufe nacheinander, damit Live-Rahmen und Abzug sich die Sessions nicht teilen.
   let kette = Promise.resolve();
-  function messen(zeichnen) {
-    const r = kette.then(async () => {
-      const { abbild, messfeld } = zeichnen();
-      const objekte = await gegenstaende();
-      return { p: await slopWert(messfeld), objekte, abbild };
-    });
+  function nacheinander(arbeit) {
+    const r = kette.then(arbeit);
     kette = r.catch(() => {});
     return r;
   }
+  // Eine Messung: Gegenstand einmal erkennen, Slop über `bilder` aufeinanderfolgende Bilder mitteln.
+  const messen = (zeichnen, bilder) => nacheinander(async () => {
+    const { abbild, messfeld } = zeichnen();
+    const objekte = await gegenstaende();
+    const werte = [await slopWert(messfeld)];
+    while (werte.length < bilder) {
+      await new Promise((w) => requestAnimationFrame(w)); // nächstes Kamerabild
+      werte.push(await slopWert(zeichnen().messfeld));
+    }
+    return { p: mittel(werte), objekte, abbild };
+  });
 
   // Szene-Canvas: Ausschnitt (sx, sy, sw, sh) der Quelle, längste Seite 640 px (Eingabegröße von D-FINE).
   function szeneZeichnen(quelle, sx, sy, sw, sh) {
@@ -418,11 +464,11 @@
   }
 
   // --- Anzeige & Stimme ----------------------------------------------------
-  // shortcut: Rahmen werden beim Drehen/Größeändern erst mit der nächsten Messung neu gesetzt; reicht, solange live gemessen wird.
+  // Rahmen im Display (live); gibt den Namen des Ziels zurück. shortcut: beim Bild erst mit der nächsten Messung neu gesetzt.
   function rahmenZeigen(objekte, abbild) {
-    if (!objekte) { $('rahmen').replaceChildren(); $('name').textContent = ''; return; }
+    if (!objekte) { $('rahmen').replaceChildren(); return ''; }
     const ziel = zielObjekt(objekte);
-    if (!ziel) { $('rahmen').replaceChildren(); $('name').textContent = 'Kein Gegenstand erkannt'; return; }
+    if (!ziel) { $('rahmen').replaceChildren(); return 'Kein Gegenstand erkannt'; }
     const { xmin, ymin, xmax, ymax } = ziel.box;
     const d = document.createElement('div');
     d.className = 'gegenstand';
@@ -434,16 +480,22 @@
     s.textContent = deutsch(ziel.label);
     d.append(s);
     $('rahmen').replaceChildren(d);
-    $('name').textContent = deutsch(ziel.label);
+    return deutsch(ziel.label);
   }
 
-  function zeigen({ p, objekte, abbild }, abgedrueckt = false) {
-    rahmenZeigen(objekte, abbild);
+  // LCD zeigt die letzte Messung, samt Name des gemessenen Gegenstands – bis zum nächsten Druck.
+  function zeigen({ p, objekte, abbild }) {
+    $('name').textContent = rahmenZeigen(objekte, abbild);
     $('zahl').textContent = Math.round(p * 100);
     $('urteil').textContent = stufe(p);
     $('nadel').style.setProperty('--p', p);
     document.body.dataset.stufe = stufe(p);
-    document.body.classList.toggle('gehalten', abgedrueckt); // Live-Wert grau, gemessener Wert schwarz
+  }
+  function leeren() {
+    $('name').textContent = '';
+    $('zahl').textContent = '---';
+    $('urteil').textContent = 'Keine Messung';
+    delete document.body.dataset.stufe;
   }
 
   const ruf = new Audio('das-ist-ki.m4a');
@@ -471,7 +523,7 @@
 
   // --- Modi: Kamera / Bild -------------------------------------------------
   let modus = 'aus';
-  let haltenBis = 0;
+  let misst = false;
   let strom = null;
 
   function zeigeQuelle(neu) {
@@ -480,7 +532,8 @@
     fadenkreuz.hidden = neu === 'bild';
     bild.hidden = neu !== 'bild';
     hinweis.hidden = neu !== 'aus';
-    rahmenZeigen(null); // alte Rahmen gehören zur alten Quelle
+    rahmenZeigen(null); // alte Rahmen und Messung gehören zur alten Quelle
+    leeren();
   }
 
   async function kameraStart() {
@@ -504,29 +557,16 @@
     strom = null;
   }
 
-  // Abzug-Wert = Mittel aus frischer Messung und den Live-Werten der letzten MITTEL_MS.
-  let liveWerte = []; // [Zeit, p]
-  function mittelwert(frisch, werte, jetzt) {
-    const p = [frisch, ...werte.filter(([t]) => jetzt - t <= MITTEL_MS).map(([, w]) => w)];
-    return p.reduce((a, b) => a + b) / p.length;
-  }
-  console.assert(
-    Math.abs(mittelwert(0.9, [[0, 0.1], [9000, 0.3], [9500, 0.6]], 10000) - 0.6) < 1e-9 && mittelwert(0.5, [], 0) === 0.5,
-    'Mittelwert-Logik kaputt'
-  );
-
+  // Live läuft nur die Gegenstandserkennung (Rahmen zum Zielen); Slop wird erst beim Abdrücken gemessen.
   let schleifeLaeuft = false;
   async function liveSchleife() {
     if (schleifeLaeuft) return;
     schleifeLaeuft = true;
-    await bereit;
-    while (modus === 'kamera' && klassifikator) {
-      if (video.readyState >= 2 && Date.now() > haltenBis) {
-        const m = await messen(fadenkreuzZeichnen).catch((e) => { console.error(e); return null; });
-        if (m && modus === 'kamera' && Date.now() > haltenBis) {
-          zeigen(m);
-          liveWerte = [...liveWerte.filter(([t]) => Date.now() - t <= MITTEL_MS), [Date.now(), m.p]];
-        }
+    while (modus === 'kamera') {
+      if (video.readyState >= 2 && !misst && erkenner) {
+        const { abbild } = fadenkreuzZeichnen();
+        const objekte = await nacheinander(gegenstaende);
+        if (modus === 'kamera' && !misst) rahmenZeigen(objekte, abbild);
       }
       await new Promise((r) => setTimeout(r, 150));
     }
@@ -534,21 +574,22 @@
   }
 
   async function abdruecken() {
-    if (modus === 'aus') return;
-    await bereit;
-    if (!klassifikator) return;
-    haltenBis = Infinity; // Live-Werte nicht dazwischenfunken lassen
+    if (modus === 'aus' || misst || !klassifikator) return;
+    misst = true;
+    document.body.classList.add('misst');
+    $('zahl').textContent = '---';
+    $('urteil').textContent = 'Misst …';
     try {
-      const kamera = modus === 'kamera';
-      const m = await messen(kamera ? fadenkreuzZeichnen : bildZeichnen);
-      if (kamera) m.p = mittelwert(m.p, liveWerte, Date.now());
-      zeigen(m, true);
+      const m = await (modus === 'kamera' ? messen(fadenkreuzZeichnen, ABZUG_BILDER) : messen(bildZeichnen, 1));
+      zeigen(m);
       if (m.p >= SCHWELLE_SLOP) rufen();
     } catch (e) {
       console.error(e);
       status('Messung fehlgeschlagen');
+      leeren();
     }
-    haltenBis = Date.now() + HALTEZEIT_MS;
+    misst = false;
+    document.body.classList.remove('misst');
   }
 
   // --- Bedienung -----------------------------------------------------------

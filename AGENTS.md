@@ -18,6 +18,7 @@ ist gewollt und Teil der Aussage – nicht „wegfixen“.
 |---|---|
 | `index.html` | Die ganze App: HTML, CSS, JS (ES-Module), kein Build-Schritt |
 | `das-ist-ki.m4a` | Der Ruf (eigene Aufnahme, Stille geschnitten, normalisiert). Fehlt sie oder blockt der Browser, spricht die Browser-Stimme |
+| `fonts/` | DSEG7 Classic Bold Italic (Segmentziffern) + Lizenz (SIL OFL 1.1, frei auch kommerziell) |
 | `AGENTS.md` | Diese Datei. `CLAUDE.md` verweist nur hierher |
 
 - **Slop-Messung:** CLIP `Xenova/clip-vit-base-patch32` (q8, Bild ~89 MB + Text ~65 MB) über
@@ -32,26 +33,31 @@ ist gewollt und Teil der Aussage – nicht „wegfixen“.
   `index.html` ersetzen. Sie bekommt ein Canvas und gibt 0…1 zurück.
 - **Stufen:** `SCHWELLE_SLOP` (0,75) und `SCHWELLE_UNKLAR` (0,55, gewöhnliche Fotos liegen um 0,5)
   oben im Skript; die Skala-Zonen folgen automatisch.
-  Beim Abdrücken mit Kamera wird die frische Messung mit den Live-Werten der letzten `MITTEL_MS`
-  (2 s) gemittelt – kostet keine Extra-Messung.
+- **Messen nur beim Abdrücken:** Ein Druck = eine Messung über `ABZUG_BILDER` (3) Kamerabilder,
+  gemittelt (~1 s). Währenddessen blinken die Fokus-Ecken, das LCD zeigt „---“. Der Wert bleibt bis
+  zum nächsten Druck stehen, samt Name des gemessenen Gegenstands. Upload misst sofort (1 Bild).
   ≥ SLOP → „Slop“ (+ Stimme beim Abdrücken), ≥ UNKLAR → „Unklar“, sonst „Kein Slop“.
 - **Gemessen wird nur das Fadenkreuz** (mittleres Quadrat, 50 vmin), bei Upload das mittlere
   Quadrat. Beides direkt auf 224 px gezeichnet (CLIP-Eingabe) – über 640 px skaliert wich der Wert ab.
 - **Gegenstände:** `onnx-community/dfine_s_coco-ONNX` (D-FINE S, COCO 80 Klassen, `q8` ~11 MB) läuft
-  auf dem sichtbaren Sucher-Ausschnitt. Nur der kleinste Gegenstand unter der
-  Fadenkreuz-Mitte bekommt einen Rahmen mit deutschem Namen (`DEUTSCH`), der Name steht auch über
-  dem Messwert. Die Ausgabe wird selbst mit Sigmoid ausgewertet, weil transformers.js
+  live auf dem sichtbaren Sucher-Ausschnitt (zum Zielen). Nur der kleinste Gegenstand unter der
+  Fadenkreuz-Mitte bekommt einen Rahmen mit deutschem Namen (`DEUTSCH`); beim Abdrücken kommt der
+  Name aufs LCD. Die Ausgabe wird selbst mit Sigmoid ausgewertet, weil transformers.js
   D-FINE wie DETR (Softmax) behandelt. Der nano-Export taugt nicht (Doppel-Treffer, schwach).
-  Beide Modelle laufen nacheinander über dieselbe Kette; fällt der Erkenner aus, misst das Gerät weiter.
+  Beide Modelle laufen nacheinander über dieselbe Kette (`nacheinander`); fällt der Erkenner aus,
+  misst das Gerät weiter.
+- **Bootscreen:** Im Display Schriftzug + Fortschrittsbalken, LCD zeigt Prozent, Tasten aus – bis
+  CLIP geladen ist (Erkenner lädt im Hintergrund). Bei Fehler: Meldung + „Neu laden“.
 - **Abzug:** Tippen/Klicken, Leertaste oder Enter. So passt jeder Knopf, der sich als
   Tastatur meldet (Pi-Taster, USB-Fußschalter, Bluetooth-Auslöser).
 - **Look:** Kompakt-Digitalkamera um 2003 (kein bestimmtes Modell nachbauen) – silbern gebürstetes
   Gehäuse mit eingeprägtem Schriftzug, Display mit schwarzem Rahmen und Einblendungen (Modus-Kasten,
   Akku, oranger Datumsstempel), Fokus-Ecken als Fadenkreuz (weiß → grün wenn gemessen → orange bei
-  Slop). Messwert auf grün-grauem Status-LCD mit Segmentziffern und Geister-„888“, Stufe „Slop“
+  Slop). Messwert auf grün-grauem Status-LCD, Ziffern in DSEG7 mit Geister-„888“ (Texte bleiben
+  Monospace wegen Umlauten), Stufe „Slop“
   blinkt invertiert (nicht bei reduzierter Bewegung). Chromtasten mit Beschriftung darunter,
   Auslöser mit orangem Ring. Signalorange `#d64c18` nur für Auslöser-Ring und Stufe „Slop“.
-  Live-Wert blass, abgedrückter Wert satt. Keine weiteren Farben ohne Grund.
+  Leeres/laufendes LCD blass, Messwert satt. Keine weiteren Farben ohne Grund.
 
 ## Starten & Testen
 
