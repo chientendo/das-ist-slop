@@ -73,7 +73,7 @@ Die Browser-Vorschau in Claude blockt die Kamera – Live-Modus auf echtem Gerä
 
 ## Veröffentlichung
 
-GitHub Pages, Repo `chientendo/das-ist-ki` (öffentlich). Nur nach ausdrücklichem Okay der
+GitHub Pages, Repo `chientendo/das-ist-slop` (Branch `main`, Root). Vorgänger mit KI-Detektor und Rams-Design: `chientendo/das-ist-ki`. Nur nach ausdrücklichem Okay der
 Nutzerin/des Nutzers pushen.
 
 ## Zielhardware (später)
